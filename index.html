@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nonguefa_event</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Plus Jakarta Sans for crisp Thai & Tabular Numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        num: ['Plus Jakarta Sans', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#FFFFFF',
+                        blush: {
+                            50: '#FFEFF1',
+                            100: '#FFDDE2',
+                            200: '#FFC9D6',
+                            300: '#FFB6CA',
+                            400: '#FFA3BF',
+                            500: '#F48FB1',
+                            600: '#E57399',
+                            800: '#5C3140',
+                            900: '#3D242C',
+                        },
+                        mint: {
+                            50: '#EDFBF5',
+                            100: '#D4F5E7',
+                            200: '#B5EDD6',
+                            300: '#A8E6CF',
+                            400: '#8CE0C0',
+                            600: '#2E8B6E',
+                            800: '#1B4D3E',
+                        },
+                        pastelred: {
+                            50: '#FFF1F0',
+                            100: '#FFDBD8',
+                            200: '#FFC0BB',
+                            300: '#FFAAA5',
+                            400: '#FF8B94',
+                            600: '#C84B55',
+                            800: '#5C1D24',
+                        },
+                        pastelblue: {
+                            50: '#EFF7FF',
+                            100: '#DCEEFF',
+                            200: '#BFE0FF',
+                            500: '#64A8EB',
+                            700: '#64A8EB',
+                            800: '#265B91',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* iPad touch optimization: reduce accidental selection and tap highlights */
+        html, body {
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #FFFFFF;
+            color: #3D242C;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Tactile Button Feedback */
+        .btn-tactile {
+            transition: transform 0.07s cubic-bezier(0.2, 0, 0, 1), background-color 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-tactile:active {
+            transform: scale(0.96);
+        }
+
+        /* Sleek Custom Scrollbar for Cart & Drawers */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFB6CA;
+            border-radius: 9999px;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.9); }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite;
+        }
+
+        /* Slide-over Drawer Transitions */
+        .drawer-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .drawer-panel {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .left-panel-mode-shortcuts #shortcuts-panel {
+            flex: 1 1 0%;
+            min-height: 0;
+        }
+        .left-panel-mode-shortcuts #shortcuts-grid {
+            flex: 1;
+            min-height: 0;
+            grid-auto-rows: minmax(4.5rem, 1fr);
+        }
+        .left-panel-mode-shortcuts #shortcuts-grid button {
+            min-height: 4.5rem;
+            font-size: 1.25rem;
+        }
+        .left-panel-mode-shortcuts #custom-price-panel,
+        .left-panel-mode-manual #shortcuts-panel {
+            display: none;
+        }
+        .left-panel-mode-manual #custom-price-panel {
+            flex: 1 1 0%;
+            min-height: 26rem;
+        }
+        .left-panel-mode-manual #custom-keypad {
+            flex: 1;
+            grid-template-rows: repeat(4, minmax(4rem, 1fr));
+        }
+        .left-panel-mode-manual #custom-keypad button {
+            min-height: 4rem;
+            font-size: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .left-panel-mode-manual #custom-price-panel {
+                min-height: 0;
+            }
+            .left-panel-mode-manual #custom-keypad {
+                grid-template-rows: repeat(4, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden">
+
+    <!-- ==================== COMPACT TOP HEADER BAR ==================== -->
+    <header class="h-14 shrink-0 bg-white/95 backdrop-blur-xs border-b border-blush-100 px-2.5 sm:px-4 lg:px-6 flex items-center justify-between gap-1.5 sm:gap-3 z-20 shadow-2xs">
+        <!-- Left: Brand & Google Sheet Sync Indicator -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-blush-400 text-blush-900 flex items-center justify-center shadow-xs shrink-0">
+                <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+            <div class="truncate">
+                <div class="flex items-center gap-2">
+                    <h1 class="font-bold text-sm sm:text-base lg:text-lg text-blush-900 tracking-tight truncate">nonguefa_event</h1>
+                    <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blush-100 text-blush-800">iPad</span>
+                </div>
+                <button onclick="openDrawer('settings')" class="flex items-center gap-1.5 text-xs hover:opacity-80 transition text-left">
+                    <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+                    <span id="sheet-status-text" class="text-blush-800/75 font-medium truncate">ยังไม่เชื่อม Google Sheet</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Center: Always-Visible Live Daily Mini Stats (Visible on iPad/Tablet+) -->
+        <div class="hidden lg:flex items-center bg-blush-50 border border-blush-200/80 rounded-xl px-3.5 py-1.5 gap-4 shadow-2xs">
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs text-blush-800/75">ยอดวันนี้:</span>
+                <span id="top-stat-total" class="font-num tabular-nums font-extrabold text-sm lg:text-base text-blush-900">฿0</span>
+            </div>
+            <div class="w-px h-4 bg-blush-200"></div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-pastelblue-500"></span>
+                <span class="text-xs text-blush-800/75">โอน:</span>
+                <span id="top-stat-transfer" class="font-num tabular-nums font-bold text-xs lg:text-sm text-pastelblue-800">฿0</span>
+            </div>
+            <div class="w-px h-4 bg-blush-200"></div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-mint-600"></span>
+                <span class="text-xs text-blush-800/75">สด:</span>
+                <span id="top-stat-cash" class="font-num tabular-nums font-bold text-xs lg:text-sm text-mint-800">฿0</span>
+            </div>
+        </div>
+
+        <!-- Right: Sound Toggle + Summary & Settings Drawer Triggers -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button onclick="toggleSound()" id="btn-sound-toggle" class="btn-tactile w-9 h-9 rounded-xl bg-blush-50 hover:bg-blush-100 border border-blush-100 text-blush-800 flex items-center justify-center" title="เปิด/ปิดเสียงกดปุ่ม">
+                <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+
+            <button onclick="openDrawer('summary')" class="btn-tactile px-2 sm:px-3.5 py-2 rounded-xl bg-blush-400 hover:bg-blush-300 text-blush-900 text-xs lg:text-sm font-bold flex items-center gap-1.5 sm:gap-2 shadow-xs relative">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-blush-900"></i>
+                <span class="hidden sm:inline">สรุปยอดรายวัน</span>
+                <span id="top-badge-bills" class="hidden font-num tabular-nums bg-white text-blush-900 text-[11px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+
+            <button onclick="openDrawer('settings')" class="btn-tactile px-2 sm:px-3 py-2 rounded-xl bg-white hover:bg-blush-50 border border-blush-200 text-blush-800 text-xs lg:text-sm font-semibold flex items-center gap-1.5 shadow-2xs">
+                <i data-lucide="sheet" class="w-4 h-4 text-mint-600"></i>
+                <span class="hidden sm:inline">ตั้งค่า Sheet</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-[90%] max-w-md"></div>
+
+    <!-- ==================== MAIN IPAD 2-COLUMN SPLIT WORKSPACE ==================== -->
+    <main class="flex-1 min-h-0 flex flex-col lg:flex-row gap-2 sm:gap-3 lg:gap-4 p-2 sm:p-3 lg:p-4 overflow-y-auto lg:overflow-hidden">
+        
+        <!-- ==================== LEFT COLUMN (55%): CATEGORIES, SHORTCUTS & NUMPAD ==================== -->
+        <section id="left-panel" class="w-full shrink-0 lg:shrink lg:flex-[1.22] lg:min-w-0 flex flex-col gap-2 sm:gap-3 min-h-0">
+
+            <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-blush-50 p-1 shrink-0" role="group" aria-label="รูปแบบการแสดงราคา">
+                <button type="button" data-entry-mode="shortcuts" onclick="setEntryMode('shortcuts')" aria-pressed="false" class="entry-mode-btn btn-tactile rounded-lg px-2 py-2 text-xs font-bold transition bg-white text-blush-800 hover:bg-blush-50">ช็อตคัท</button>
+                <button type="button" data-entry-mode="manual" onclick="setEntryMode('manual')" aria-pressed="false" class="entry-mode-btn btn-tactile rounded-lg px-2 py-2 text-xs font-bold transition bg-white text-blush-800 hover:bg-blush-50">ระบุราคา</button>
+                <button type="button" data-entry-mode="both" onclick="setEntryMode('both')" aria-pressed="true" class="entry-mode-btn btn-tactile rounded-lg px-2 py-2 text-xs font-bold transition bg-blush-100 text-blush-900 shadow-xs">ทั้งคู่</button>
+            </div>
+            
+            <!-- Fixed Category Selector Bar -->
+            <div class="bg-white rounded-2xl border border-blush-200/90 p-3 shadow-xs shrink-0">
+                <div class="grid grid-cols-3 gap-2 w-full" id="categories-container">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- 1. Quick Price Shortcuts Panel -->
+            <div id="shortcuts-panel" class="bg-white rounded-2xl border border-blush-200/90 p-3 lg:p-3.5 shadow-xs flex flex-col shrink-0">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-lg bg-blush-100 text-blush-800 flex items-center justify-center">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="text-xs lg:text-sm font-bold text-blush-900">ราคาช็อตคัท (หมวด: <span id="current-selected-cat-label" class="text-blush-600">ตัวเดี่ยว</span>)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="toggleEditShortcuts()" id="btn-edit-shortcuts" class="btn-tactile text-xs px-2.5 py-1.5 rounded-lg bg-blush-50 hover:bg-blush-100 border border-blush-200 text-blush-800 font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                            <span id="edit-shortcut-label">แก้ไขปุ่ม</span>
+                        </button>
+                        <button onclick="openAddShortcutModal()" class="btn-tactile text-xs px-3 py-1.5 rounded-lg bg-blush-200 hover:bg-blush-300 text-blush-900 border border-blush-300 font-bold flex items-center gap-1 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>เพิ่มราคา</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Price Shortcut Grid -->
+                <div id="shortcuts-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pr-0.5">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- 2. Large Tactile Numpad Panel -->
+            <div id="custom-price-panel" class="flex-1 min-h-[260px] bg-white rounded-2xl border border-blush-200/90 p-3 lg:p-3.5 shadow-xs flex flex-col gap-2.5">
+                
+                <!-- Custom Input Readout & "+ Add to Bill" Action -->
+                <div class="flex items-stretch gap-2 h-14 lg:h-16 shrink-0">
+                    <div class="min-w-0 flex-1 bg-blush-50 border-2 border-blush-200 focus-within:border-blush-400 rounded-xl px-2.5 sm:px-3.5 flex items-center justify-between">
+                        <span class="hidden sm:inline text-xs lg:text-sm font-semibold text-blush-800/70">ระบุราคาเอง</span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-base sm:text-lg lg:text-xl font-bold text-blush-800/60">฿</span>
+                            <span id="display-custom-input" class="font-num tabular-nums text-2xl sm:text-3xl lg:text-4xl font-extrabold text-blush-900">0</span>
+                        </div>
+                    </div>
+                    <button onclick="addCustomInputToOrder()" class="btn-tactile bg-blush-400 hover:bg-blush-300 active:bg-blush-500 text-blush-900 font-bold px-2.5 sm:px-4 lg:px-6 rounded-xl shadow-xs flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm lg:text-base whitespace-nowrap">
+                        <i data-lucide="plus-circle" class="w-4 h-4 sm:w-5 sm:h-5 text-blush-900"></i>
+                        <span>บวกเข้าบิล</span>
+                    </button>
+                </div>
+
+                <!-- 4x4 Full-Height Tactile Keypad -->
+                <div id="custom-keypad" class="flex-1 min-h-[220px] grid grid-cols-4 grid-rows-4 gap-2">
+                    <button onclick="pressNum('7')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">7</button>
+                    <button onclick="pressNum('8')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">8</button>
+                    <button onclick="pressNum('9')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">9</button>
+                    <button onclick="backspaceNum()" class="btn-tactile bg-blush-100 hover:bg-blush-200 border border-blush-200 rounded-xl text-blush-800 flex items-center justify-center shadow-2xs" aria-label="ลบตัวเลข">
+                        <i data-lucide="delete" class="w-6 h-6 lg:w-7 lg:h-7"></i>
+                    </button>
+
+                    <button onclick="pressNum('4')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">4</button>
+                    <button onclick="pressNum('5')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">5</button>
+                    <button onclick="pressNum('6')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">6</button>
+                    <button onclick="clearCustomInput()" class="btn-tactile bg-pastelred-300/60 hover:bg-pastelred-300 border border-pastelred-300 text-pastelred-800 font-num font-extrabold rounded-xl text-xl lg:text-2xl flex items-center justify-center shadow-2xs">C</button>
+
+                    <button onclick="pressNum('1')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">1</button>
+                    <button onclick="pressNum('2')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">2</button>
+                    <button onclick="pressNum('3')" class="btn-tactile bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">3</button>
+                    <button onclick="pressNum('00')" class="btn-tactile bg-blush-100 hover:bg-blush-200 border border-blush-200 rounded-xl font-num tabular-nums text-xl lg:text-2xl font-extrabold text-blush-800 flex items-center justify-center shadow-2xs">00</button>
+
+                    <button onclick="pressNum('0')" class="btn-tactile col-span-4 bg-white hover:bg-blush-50 border border-blush-200 rounded-xl font-num tabular-nums text-2xl lg:text-3xl font-extrabold text-blush-900 flex items-center justify-center shadow-2xs">0</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== RIGHT COLUMN (45%): CURRENT BILL & CHECKOUT ==================== -->
+        <section class="w-full shrink-0 lg:shrink lg:flex-1 lg:min-w-0 flex flex-col bg-white rounded-2xl border border-blush-200/90 shadow-xs overflow-hidden min-h-[480px] lg:min-h-0">
+            
+            <!-- 1. Grand Total Header Display -->
+            <div class="bg-gradient-to-br from-blush-200 via-blush-300 to-blush-400 text-blush-900 p-4 lg:p-5 shrink-0 relative overflow-hidden border-b border-blush-300">
+                <div class="absolute -right-8 -bottom-10 w-36 h-36 rounded-full bg-white/30 pointer-events-none"></div>
+                
+                <div class="flex items-center justify-between mb-1 relative z-10">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs lg:text-sm font-bold text-blush-900/80">ยอดรวมสุทธิ</span>
+                        <span id="bill-item-count-badge" class="font-num tabular-nums text-xs font-extrabold bg-white/80 text-blush-900 px-2.5 py-0.5 rounded-full">0 ชิ้น</span>
+                    </div>
+                    <button onclick="clearCurrentOrder()" id="btn-clear-order" class="btn-tactile text-xs bg-pastelred-300 hover:bg-pastelred-400 text-pastelred-800 font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 opacity-40 pointer-events-none shadow-2xs">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>ล้างบิล</span>
+                    </button>
+                </div>
+
+                <div class="flex items-baseline justify-between mt-1 relative z-10">
+                    <span class="text-2xl lg:text-3xl font-extrabold text-blush-900/70">฿</span>
+                    <div id="display-grand-total" class="font-num tabular-nums text-5xl lg:text-6xl font-extrabold tracking-tight text-blush-900">0</div>
+                </div>
+            </div>
+
+            <!-- 2. Scrollable Current Cart Item List -->
+            <div class="flex-1 min-h-0 flex flex-col bg-white border-b border-blush-100">
+                <div class="px-4 py-2 border-b border-blush-100 flex items-center justify-between text-[11px] font-semibold text-blush-800/70 uppercase tracking-wider shrink-0 bg-blush-50/40">
+                    <span>รายการสินค้าในบิลนี้</span>
+                    <span>หมวดหมู่ / ราคา</span>
+                </div>
+                <div id="cart-items-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- 3. Payment Method, Cash Change & Checkout Trigger -->
+            <div class="p-3.5 lg:p-4 bg-white flex flex-col gap-3 shrink-0">
+                
+                <!-- Payment Method Selector (Transfer vs Cash) -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="selectPaymentMethod('โอนเงิน')" id="pay-method-transfer" class="btn-tactile py-3 px-3 rounded-xl border-2 border-transparent bg-pastelblue-700 text-gray-950 flex items-center justify-center gap-2 font-extrabold text-sm lg:text-base shadow-md transition">
+                        <i data-lucide="qr-code" class="w-5 h-5"></i>
+                        <span>โอนเงิน / QR</span>
+                    </button>
+                    <button onclick="selectPaymentMethod('เงินสด')" id="pay-method-cash" class="btn-tactile py-3 px-3 rounded-xl border-2 border-transparent bg-mint-50 text-mint-800 hover:bg-mint-100 flex items-center justify-center gap-2 font-bold text-sm lg:text-base transition">
+                        <i data-lucide="banknote" class="w-5 h-5"></i>
+                        <span>เงินสด</span>
+                    </button>
+                </div>
+
+                <!-- Cash Change Calculator Box (Visible when Cash selected) -->
+                <div id="cash-helper-box" class="hidden bg-mint-50 border border-mint-200 rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="cash-received-input" class="text-xs font-bold text-mint-800 whitespace-nowrap">รับเงินสดมา:</label>
+                        <div class="flex items-center gap-1.5 flex-1 max-w-[190px]">
+                            <span class="text-sm font-bold text-mint-800/70">฿</span>
+                            <input type="number" inputmode="numeric" id="cash-received-input" oninput="calculateChange()" placeholder="0" class="w-full bg-white border border-mint-300 focus:border-mint-600 rounded-lg px-2.5 py-1 text-right font-num tabular-nums font-extrabold text-lg text-mint-800 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Quick Banknote Shortcuts + Large Change Display -->
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setExactCash()" class="btn-tactile text-xs font-bold bg-mint-300 hover:bg-mint-400 text-mint-800 px-2.5 py-1.5 rounded-lg shadow-2xs">พอดี</button>
+                            <button onclick="setCashReceived(100)" class="btn-tactile text-xs font-num font-bold bg-white border border-mint-200 hover:bg-mint-100 px-2.5 py-1.5 rounded-lg text-mint-800">฿100</button>
+                            <button onclick="setCashReceived(500)" class="btn-tactile text-xs font-num font-bold bg-white border border-mint-200 hover:bg-mint-100 px-2.5 py-1.5 rounded-lg text-mint-800">฿500</button>
+                            <button onclick="setCashReceived(1000)" class="btn-tactile text-xs font-num font-bold bg-white border border-mint-200 hover:bg-mint-100 px-2.5 py-1.5 rounded-lg text-mint-800">฿1,000</button>
+                        </div>
+                        <div class="flex items-baseline gap-1.5 ml-auto">
+                            <span class="text-xs font-semibold text-mint-800/80">เงินทอน:</span>
+                            <span id="display-change-amount" class="font-num tabular-nums font-extrabold text-xl lg:text-2xl text-mint-800">฿0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Checkout / Confirm Payment CTA -->
+                <button onclick="checkoutOrder()" id="btn-checkout" class="btn-tactile w-full bg-blush-300 hover:bg-blush-400 active:bg-blush-500 text-blush-900 border border-blush-400/50 font-extrabold text-base sm:text-lg lg:text-xl py-3 sm:py-4 rounded-2xl shadow-md shadow-blush-300/40 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="check-circle-2" class="w-6 h-6 text-blush-900"></i>
+                    <span id="checkout-btn-text" class="tabular-nums">ยืนยันรับเงิน / ปิดบิล (฿0)</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== SLIDE-OVER DRAWER: DAILY SUMMARY & HISTORY ==================== -->
+    <div id="drawer-summary" class="fixed inset-0 z-40 hidden">
+        <div onclick="closeDrawer('summary')" class="drawer-backdrop absolute inset-0 bg-blush-900/35 backdrop-blur-xs opacity-0"></div>
+        <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-2xl bg-blush-50 shadow-2xl border-l border-blush-200 flex flex-col transform translate-x-full">
+            
+            <!-- Drawer Header -->
+            <div class="bg-white px-5 py-4 border-b border-blush-200 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blush-200 text-blush-900 flex items-center justify-center">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-blush-900">สรุปยอดขายรายวัน</h2>
+                        <p class="text-xs text-blush-800/70">ตรวจสอบยอดโอน เงินสด และประวัติบิลทั้งหมด</p>
+                    </div>
+                </div>
+                <button onclick="closeDrawer('summary')" class="btn-tactile w-9 h-9 rounded-xl bg-blush-100 hover:bg-blush-200 text-blush-900 flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Body -->
+            <div class="flex-1 overflow-y-auto p-4 lg:p-5 space-y-4">
+                <!-- Date Filter & Export Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-blush-200">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4 text-blush-800/70"></i>
+                        <input type="date" id="summary-date-filter" onchange="renderSummary()" class="bg-blush-50 border border-blush-200 rounded-xl px-3 py-1.5 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-400">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="syncAllPending()" id="btn-sync-pending" class="hidden btn-tactile text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>ซิงค์บิลที่ค้าง</span>
+                        </button>
+                        <button onclick="exportToCSV()" class="btn-tactile text-xs bg-blush-400 hover:bg-blush-300 text-blush-900 font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>โหลด CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="col-span-2 bg-gradient-to-br from-blush-200 to-blush-400 text-blush-900 p-4 rounded-2xl shadow-xs flex flex-col justify-between border border-blush-300">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-blush-900/80 font-bold">ยอดขายรวมทั้งหมด</span>
+                            <span class="text-xs bg-white/80 text-blush-900 font-extrabold px-2 py-0.5 rounded-md">
+                                <span id="stat-total-bills" class="font-num tabular-nums">0</span> บิล / <span id="stat-total-items" class="font-num tabular-nums">0</span> ชิ้น
+                            </span>
+                        </div>
+                        <p id="stat-total-sales" class="font-num tabular-nums text-3xl font-extrabold mt-2">฿0</p>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-2xl border border-blush-200 shadow-2xs">
+                        <div class="flex items-center gap-1.5 text-pastelblue-800 text-xs font-bold">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i>
+                            <span>ยอดโอนเงิน</span>
+                        </div>
+                        <p id="stat-transfer-sales" class="font-num tabular-nums text-xl font-extrabold text-blush-900 mt-1.5">฿0</p>
+                        <p class="text-[11px] text-blush-800/70 mt-0.5"><span id="stat-transfer-count" class="font-num tabular-nums">0</span> บิล</p>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-2xl border border-blush-200 shadow-2xs">
+                        <div class="flex items-center gap-1.5 text-mint-800 text-xs font-bold">
+                            <i data-lucide="banknote" class="w-4 h-4"></i>
+                            <span>ยอดเงินสด</span>
+                        </div>
+                        <p id="stat-cash-sales" class="font-num tabular-nums text-xl font-extrabold text-blush-900 mt-1.5">฿0</p>
+                        <p class="text-[11px] text-blush-800/70 mt-0.5"><span id="stat-cash-count" class="font-num tabular-nums">0</span> บิล</p>
+                    </div>
+                </div>
+
+                <!-- Sales History Table/List -->
+                <div class="bg-white rounded-2xl border border-blush-200 shadow-2xs overflow-hidden">
+                    <div class="px-4 py-3 border-b border-blush-100 flex items-center justify-between bg-blush-50/70">
+                        <h3 class="font-bold text-sm text-blush-900">ประวัติบิลขายวันนี้</h3>
+                        <span class="text-xs text-blush-800/70">ล่าสุดอยู่ด้านบน</span>
+                    </div>
+                    <div id="sales-history-list" class="divide-y divide-blush-100">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER DRAWER: GOOGLE SHEETS SETTINGS ==================== -->
+    <div id="drawer-settings" class="fixed inset-0 z-40 hidden">
+        <div onclick="closeDrawer('settings')" class="drawer-backdrop absolute inset-0 bg-blush-900/35 backdrop-blur-xs opacity-0"></div>
+        <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-2xl bg-blush-50 shadow-2xl border-l border-blush-200 flex flex-col transform translate-x-full">
+            
+            <!-- Drawer Header -->
+            <div class="bg-white px-5 py-4 border-b border-blush-200 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-mint-100 text-mint-800 flex items-center justify-center">
+                        <i data-lucide="sheet" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-blush-900">เชื่อมต่อ Google Sheets</h2>
+                        <p class="text-xs text-blush-800/70">ส่งยอดขายเข้าชีตอัตโนมัติทุกบิล ป้องกันยอดตกหล่น</p>
+                    </div>
+                </div>
+                <button onclick="closeDrawer('settings')" class="btn-tactile w-9 h-9 rounded-xl bg-blush-100 hover:bg-blush-200 text-blush-900 flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Drawer Body -->
+            <div class="flex-1 overflow-y-auto p-4 lg:p-5 space-y-4">
+                <!-- Webhook URL Input Card -->
+                <div class="bg-white rounded-2xl p-4 border border-blush-200 shadow-2xs space-y-3">
+                    <label for="gas-url-input" class="text-xs font-bold text-blush-900 block">Google Apps Script Web App URL:</label>
+                    <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/..../exec" class="w-full bg-blush-50 border border-blush-200 focus:border-mint-600 rounded-xl px-3.5 py-2.5 text-sm text-blush-900 focus:outline-none">
+                    
+                    <div class="flex gap-2.5">
+                        <button onclick="saveSheetUrl()" class="btn-tactile flex-1 bg-mint-300 hover:bg-mint-400 text-mint-800 font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5 shadow-2xs">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>บันทึกการเชื่อมต่อ</span>
+                        </button>
+                        <button onclick="testSheetConnection()" id="btn-test-sheet" class="btn-tactile bg-blush-100 hover:bg-blush-200 text-blush-900 font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>ทดสอบส่งข้อมูล</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Setup Guide & Ready-to-Copy Script -->
+                <div class="bg-white rounded-2xl p-4 border border-blush-200 shadow-2xs space-y-3">
+                    <h3 class="font-bold text-sm text-blush-900 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-blush-600"></i>
+                        <span>วิธีตั้งค่า Google Sheet ใน 1 นาที</span>
+                    </h3>
+                    
+                    <ol class="text-xs text-blush-800/85 space-y-2 list-decimal list-inside leading-relaxed">
+                        <li>เปิด <strong>Google Sheets</strong> สร้างไฟล์ใหม่</li>
+                        <li>ไปที่เมนู <strong>Extensions (ส่วนขยาย) &gt; Apps Script</strong></li>
+                        <li>ลบโค้ดเก่าออก แล้วกดคัดลอกโค้ดด้านล่างนี้ไปวางแทน:</li>
+                    </ol>
+
+                    <div class="relative">
+                        <pre id="apps-script-code" class="bg-blush-900 text-blush-100 text-[11px] p-3.5 rounded-xl overflow-x-auto leading-relaxed font-mono">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp", "Order ID", "Items", "Total (THB)", "Payment Method", "Cash Received", "Change"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp || new Date().toLocaleString(),
+    data.orderId || "",
+    data.items || "",
+    data.total || 0,
+    data.paymentMethod || "",
+    data.cashReceived || 0,
+    data.change || 0
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({"status":"success"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                        <button onclick="copyAppsScript()" class="btn-tactile absolute top-2.5 right-2.5 bg-blush-400 hover:bg-blush-300 text-blush-900 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-xs">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>คัดลอกโค้ด</span>
+                        </button>
+                    </div>
+
+                    <ol start="4" class="text-xs text-blush-800/85 space-y-2 list-decimal list-inside leading-relaxed">
+                        <li>กดปุ่ม <strong>Deploy (ทำให้ใช้งานได้) &gt; New deployment (การใช้งานใหม่)</strong></li>
+                        <li>เลือกประเภทเป็น <strong>Web app</strong> และตั้งค่า <strong>Who has access: Anyone (ทุกคน)</strong></li>
+                        <li>กด Deploy คัดลอก <strong>Web app URL</strong> มาวางในช่องด้านบนแล้วกดบันทึกได้เลย!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD QUICK PRICE SHORTCUT ==================== -->
+    <div id="modal-add-shortcut" class="fixed inset-0 bg-blush-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-xl border border-blush-200">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-lg text-blush-900">เพิ่มปุ่มราคาช็อตคัท</h3>
+                <button onclick="closeAddShortcutModal()" class="w-8 h-8 rounded-full bg-blush-100 hover:bg-blush-200 flex items-center justify-center text-blush-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-blush-800/75 mb-3">เพิ่มราคาขายบ่อยสำหรับหมวดหมู่ <span id="add-modal-cat-name" class="font-bold text-blush-900"></span></p>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="text-xl font-bold text-blush-800/60">฿</span>
+                <input type="number" inputmode="numeric" id="new-shortcut-price" placeholder="เช่น 120, 299, 450" class="w-full bg-blush-50 border-2 border-blush-200 focus:border-blush-400 rounded-xl px-3.5 py-2.5 font-num tabular-nums text-xl font-extrabold text-blush-900 focus:outline-none">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeAddShortcutModal()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-blush-100 hover:bg-blush-200 text-blush-800 font-bold text-sm">ยกเลิก</button>
+                <button onclick="confirmAddShortcut()" class="btn-tactile flex-1 py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-mint-800 font-bold text-sm shadow-2xs">เพิ่มปุ่มราคา</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- State & Persistence ---
+        const categories = ['ตัวเดี่ยว', 'พร็อบ', 'กล่อง'];
+        const defaultShortcutPrices = [240, 260, 280, 320, 350, 360, 380, 420, 450];
+        const savedShortcutsMap = JSON.parse(localStorage.getItem('doll_pos_shortcuts_map')) || {};
+        let shortcutsMap = {};
+        categories.forEach(category => {
+            shortcutsMap[category] = Array.isArray(savedShortcutsMap[category])
+                ? savedShortcutsMap[category]
+                : defaultShortcutPrices.slice();
+        });
+        let activeCategory = categories[0];
+
+        let sales = JSON.parse(localStorage.getItem('doll_pos_sales')) || [];
+        let sheetUrl = localStorage.getItem('doll_pos_sheet_url') || '';
+        let soundEnabled = localStorage.getItem('doll_pos_sound') !== 'false';
+        const savedEntryMode = localStorage.getItem('doll_pos_entry_mode');
+        let entryMode = ['shortcuts', 'manual', 'both'].includes(savedEntryMode) ? savedEntryMode : 'both';
+
+        let currentOrder = [];
+        let customInputStr = '';
+        let paymentMethod = 'โอนเงิน';
+        let isEditingShortcuts = false;
+
+        // --- Tactile Web Audio Click ---
+        let audioCtx = null;
+        function playTapSound(freq = 540, duration = 0.03) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('doll_pos_sound', soundEnabled);
+            updateSoundIcon();
+            if (soundEnabled) playTapSound(680, 0.05);
+            showToast(soundEnabled ? 'เปิดเสียงกดปุ่มแล้ว' : 'ปิดเสียงกดปุ่มแล้ว', 'info');
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('icon-sound');
+            icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+            lucide.createIcons();
+        }
+
+        function setEntryMode(mode) {
+            entryMode = mode;
+
+            const leftPanel = document.getElementById('left-panel');
+            leftPanel.classList.toggle('left-panel-mode-shortcuts', mode === 'shortcuts');
+            leftPanel.classList.toggle('left-panel-mode-manual', mode === 'manual');
+
+            document.querySelectorAll('.entry-mode-btn').forEach(button => {
+                const isActive = button.dataset.entryMode === mode;
+                button.setAttribute('aria-pressed', isActive);
+                button.classList.toggle('bg-blush-100', isActive);
+                button.classList.toggle('text-blush-900', isActive);
+                button.classList.toggle('shadow-xs', isActive);
+                button.classList.toggle('bg-white', !isActive);
+                button.classList.toggle('text-blush-800', !isActive);
+                button.classList.toggle('hover:bg-blush-50', !isActive);
+            });
+
+            localStorage.setItem('doll_pos_entry_mode', mode);
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const todayStr = getLocalDateStr(new Date());
+            document.getElementById('summary-date-filter').value = todayStr;
+            document.getElementById('gas-url-input').value = sheetUrl;
+
+            updateSoundIcon();
+            updateSheetStatusUI();
+            renderCategories();
+            renderShortcuts();
+            setEntryMode(entryMode);
+            renderOrder();
+            updateDailyStatsUI();
+            lucide.createIcons();
+
+            document.getElementById('new-shortcut-price').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') confirmAddShortcut();
+            });
+        });
+
+        function getLocalDateStr(dateObj) {
+            const offset = dateObj.getTimezoneOffset();
+            const local = new Date(dateObj.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        }
+
+        // --- Categories Management ---
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                const isActive = cat === activeCategory;
+                btn.className = isActive
+                    ? 'btn-tactile w-full px-2 sm:px-3.5 py-3.5 rounded-xl bg-blush-400 text-blush-900 font-extrabold text-xs lg:text-sm shadow-xs flex items-center justify-center gap-1.5'
+                    : 'btn-tactile w-full px-2 sm:px-3.5 py-3.5 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-800 font-bold text-xs lg:text-sm border border-blush-200/80 transition flex items-center justify-center gap-1.5';
+                btn.setAttribute('aria-pressed', isActive);
+                btn.innerHTML = `
+                    ${isActive ? '<i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i>' : ''}
+                    <span>${cat}</span>
+                `;
+                btn.onclick = () => selectCategory(cat);
+                container.appendChild(btn);
+            });
+            document.getElementById('current-selected-cat-label').textContent = activeCategory;
+            lucide.createIcons();
+        }
+
+        function selectCategory(cat) {
+            playTapSound(500, 0.03);
+            activeCategory = cat;
+            isEditingShortcuts = false;
+            document.getElementById('edit-shortcut-label').textContent = 'แก้ไขปุ่ม';
+            const btn = document.getElementById('btn-edit-shortcuts');
+            btn.classList.replace('bg-pastelred-300', 'bg-blush-50');
+            btn.classList.replace('text-pastelred-800', 'text-blush-800');
+
+            renderCategories();
+            renderShortcuts();
+        }
+
+        // --- Slide-over Drawers ---
+        function openDrawer(name) {
+            playTapSound(600, 0.04);
+            if (name === 'summary') renderSummary();
+            const wrapper = document.getElementById(`drawer-${name}`);
+            const backdrop = wrapper.querySelector('.drawer-backdrop');
+            const panel = wrapper.querySelector('.drawer-panel');
+            wrapper.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('translate-x-full');
+            });
+            lucide.createIcons();
+        }
+
+        function closeDrawer(name) {
+            playTapSound(450, 0.03);
+            const wrapper = document.getElementById(`drawer-${name}`);
+            const backdrop = wrapper.querySelector('.drawer-backdrop');
+            const panel = wrapper.querySelector('.drawer-panel');
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('translate-x-full');
+            setTimeout(() => {
+                wrapper.classList.add('hidden');
+            }, 280);
+        }
+
+        // --- Toast Notification ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-mint-300 border-mint-400 text-mint-800',
+                error: 'bg-pastelred-300 border-pastelred-400 text-pastelred-800',
+                warning: 'bg-amber-200 border-amber-300 text-amber-900',
+                info: 'bg-blush-300 border-blush-400 text-blush-900'
+            };
+            toast.className = `${bgColors[type] || bgColors.info} border px-4 py-3 rounded-2xl shadow-lg text-sm font-bold flex items-center justify-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // --- Quick Price Shortcuts per Category ---
+        function renderShortcuts() {
+            const grid = document.getElementById('shortcuts-grid');
+            grid.innerHTML = '';
+
+            const currentList = shortcutsMap[activeCategory] || [];
+
+            currentList.forEach((price, index) => {
+                const btn = document.createElement('button');
+                if (isEditingShortcuts) {
+                    btn.className = 'btn-tactile relative bg-pastelred-100 border-2 border-pastelred-300 text-pastelred-800 rounded-xl py-2 px-1 font-num tabular-nums font-extrabold text-sm lg:text-base flex items-center justify-center gap-1';
+                    btn.innerHTML = `
+                        <span>฿${price.toLocaleString()}</span>
+                        <span class="w-4 h-4 rounded-full bg-pastelred-300 text-pastelred-800 text-[10px] flex items-center justify-center">✕</span>
+                    `;
+                    btn.onclick = () => removeShortcut(index);
+                } else {
+                    btn.className = 'btn-tactile min-h-11 bg-white hover:bg-blush-400 active:bg-blush-400 hover:text-blush-900 active:text-blush-900 border border-blush-100 text-blush-800 rounded-xl py-3 px-2 font-num tabular-nums font-extrabold text-sm lg:text-base shadow-2xs transition flex items-center justify-center';
+                    btn.textContent = `฿${price.toLocaleString()}`;
+                    btn.onclick = () => addItemToOrder(price, activeCategory);
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleEditShortcuts() {
+            playTapSound(520, 0.03);
+            isEditingShortcuts = !isEditingShortcuts;
+            const btn = document.getElementById('btn-edit-shortcuts');
+            const label = document.getElementById('edit-shortcut-label');
+            if (isEditingShortcuts) {
+                btn.classList.replace('bg-blush-50', 'bg-pastelred-300');
+                btn.classList.replace('text-blush-800', 'text-pastelred-800');
+                label.textContent = 'เสร็จสิ้น';
+            } else {
+                btn.classList.replace('bg-pastelred-300', 'bg-blush-50');
+                btn.classList.replace('text-pastelred-800', 'text-blush-800');
+                label.textContent = 'แก้ไขปุ่ม';
+            }
+            renderShortcuts();
+        }
+
+        function removeShortcut(index) {
+            playTapSound(400, 0.04);
+            shortcutsMap[activeCategory].splice(index, 1);
+            localStorage.setItem('doll_pos_shortcuts_map', JSON.stringify(shortcutsMap));
+            renderShortcuts();
+        }
+
+        function openAddShortcutModal() {
+            playTapSound(560, 0.03);
+            const modal = document.getElementById('modal-add-shortcut');
+            const input = document.getElementById('new-shortcut-price');
+            document.getElementById('add-modal-cat-name').textContent = `[${activeCategory}]`;
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeAddShortcutModal() {
+            const modal = document.getElementById('modal-add-shortcut');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmAddShortcut() {
+            const val = parseInt(document.getElementById('new-shortcut-price').value, 10);
+            if (!val || val <= 0) {
+                showToast('กรุณากรอกราคาให้ถูกต้อง', 'error');
+                return;
+            }
+            if (!shortcutsMap[activeCategory]) {
+                shortcutsMap[activeCategory] = [];
+            }
+            if (!shortcutsMap[activeCategory].includes(val)) {
+                shortcutsMap[activeCategory].push(val);
+                shortcutsMap[activeCategory].sort((a, b) => a - b);
+                localStorage.setItem('doll_pos_shortcuts_map', JSON.stringify(shortcutsMap));
+            }
+            playTapSound(720, 0.05);
+            closeAddShortcutModal();
+            renderShortcuts();
+            showToast(`เพิ่มปุ่ม ฿${val.toLocaleString()} ในหมวด ${activeCategory} แล้ว`);
+        }
+
+        // --- Numpad Input ---
+        function pressNum(digit) {
+            playTapSound(520, 0.025);
+            if (customInputStr.length >= 6) return;
+            if (customInputStr === '' && (digit === '0' || digit === '00')) return;
+            customInputStr += digit;
+            updateCustomInputDisplay();
+        }
+
+        function backspaceNum() {
+            playTapSound(440, 0.025);
+            customInputStr = customInputStr.slice(0, -1);
+            updateCustomInputDisplay();
+        }
+
+        function clearCustomInput() {
+            playTapSound(400, 0.03);
+            customInputStr = '';
+            updateCustomInputDisplay();
+        }
+
+        function updateCustomInputDisplay() {
+            const num = parseInt(customInputStr || '0', 10);
+            document.getElementById('display-custom-input').textContent = num.toLocaleString();
+            updateCheckoutButtonLabel();
+        }
+
+        function addCustomInputToOrder() {
+            const val = parseInt(customInputStr || '0', 10);
+            if (val <= 0) {
+                showToast('กรุณากดตัวเลขราคาก่อนบวกเข้าบิล', 'warning');
+                return;
+            }
+            addItemToOrder(val, activeCategory);
+            customInputStr = '';
+            updateCustomInputDisplay();
+        }
+
+        // --- Order / Cart Management ---
+        function addItemToOrder(price, categoryName) {
+            playTapSound(640, 0.035);
+            currentOrder.push({
+                price: price,
+                category: categoryName
+            });
+            renderOrder();
+        }
+
+        function removeOrderItem(index) {
+            playTapSound(420, 0.03);
+            currentOrder.splice(index, 1);
+            renderOrder();
+        }
+
+        function clearCurrentOrder() {
+            if (currentOrder.length === 0) return;
+            playTapSound(380, 0.04);
+            currentOrder = [];
+            customInputStr = '';
+            document.getElementById('cash-received-input').value = '';
+            updateCustomInputDisplay();
+            renderOrder();
+        }
+
+        function getOrderTotal() {
+            return currentOrder.reduce((sum, item) => sum + item.price, 0);
+        }
+
+        function renderOrder() {
+            const total = getOrderTotal();
+            document.getElementById('display-grand-total').textContent = total.toLocaleString();
+            document.getElementById('bill-item-count-badge').textContent = `${currentOrder.length} ชิ้น`;
+
+            const clearBtn = document.getElementById('btn-clear-order');
+            if (currentOrder.length > 0) {
+                clearBtn.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                clearBtn.classList.add('opacity-40', 'pointer-events-none');
+            }
+
+            const listEl = document.getElementById('cart-items-list');
+            if (currentOrder.length === 0) {
+                listEl.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-blush-800/50 py-8">
+                        <i data-lucide="shopping-bag" class="w-9 h-9 mb-2 opacity-60 text-blush-400"></i>
+                        <p class="text-sm font-semibold">ยังไม่มีรายการสินค้าในบิล</p>
+                        <p class="text-xs mt-0.5">เลือกหมวดหมู่ด้านบน แล้วกดราคาช็อตคัทหรือแป้นตัวเลข</p>
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = currentOrder.map((item, idx) => `
+                    <div class="bg-white border border-blush-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-blush-100 text-blush-900 font-num text-xs font-extrabold flex items-center justify-center">#${idx + 1}</span>
+                            <div>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-blush-50 text-blush-800 border border-blush-200">${item.category}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-num tabular-nums font-extrabold text-base lg:text-lg text-blush-900">฿${item.price.toLocaleString()}</span>
+                            <button onclick="removeOrderItem(${idx})" class="btn-tactile w-7 h-7 rounded-lg bg-pastelred-100 hover:bg-pastelred-300 text-pastelred-800 flex items-center justify-center transition" title="ลบรายการนี้">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                listEl.scrollTop = listEl.scrollHeight;
+            }
+
+            lucide.createIcons();
+            updateCheckoutButtonLabel();
+            calculateChange();
+        }
+
+        function updateCheckoutButtonLabel() {
+            const cartTotal = getOrderTotal();
+            const pendingNum = parseInt(customInputStr || '0', 10);
+            const effectiveTotal = cartTotal > 0 ? cartTotal : pendingNum;
+            document.getElementById('checkout-btn-text').textContent = `ยืนยันรับเงิน / ปิดบิล (฿${effectiveTotal.toLocaleString()})`;
+        }
+
+        // --- Payment Method & Cash Change ---
+        function selectPaymentMethod(method) {
+            playTapSound(560, 0.03);
+            paymentMethod = method;
+            const btnTransfer = document.getElementById('pay-method-transfer');
+            const btnCash = document.getElementById('pay-method-cash');
+            const cashBox = document.getElementById('cash-helper-box');
+
+            if (method === 'โอนเงิน') {
+                btnTransfer.className = 'btn-tactile py-3 px-3 rounded-xl border-2 border-transparent bg-pastelblue-700 text-gray-950 flex items-center justify-center gap-2 font-extrabold text-sm lg:text-base shadow-md transition';
+                btnCash.className = 'btn-tactile py-3 px-3 rounded-xl border-2 border-transparent bg-mint-50 text-mint-800 hover:bg-mint-100 flex items-center justify-center gap-2 font-bold text-sm lg:text-base transition';
+                cashBox.classList.add('hidden');
+            } else {
+                btnCash.className = 'btn-tactile py-3 px-3 rounded-xl border-2 border-transparent bg-mint-600 text-white flex items-center justify-center gap-2 font-extrabold text-sm lg:text-base shadow-md transition';
+                btnTransfer.className = 'btn-tactile py-3 px-3 rounded-xl border-2 border-transparent bg-pastelblue-50 text-pastelblue-800 hover:bg-pastelblue-100 flex items-center justify-center gap-2 font-bold text-sm lg:text-base transition';
+                cashBox.classList.remove('hidden');
+                calculateChange();
+            }
+        }
+
+        function setExactCash() {
+            playTapSound(580, 0.03);
+            const total = getOrderTotal() || parseInt(customInputStr || '0', 10);
+            document.getElementById('cash-received-input').value = total > 0 ? total : '';
+            calculateChange();
+        }
+
+        function setCashReceived(amount) {
+            playTapSound(580, 0.03);
+            document.getElementById('cash-received-input').value = amount;
+            calculateChange();
+        }
+
+        function calculateChange() {
+            const total = getOrderTotal() || parseInt(customInputStr || '0', 10);
+            const received = parseFloat(document.getElementById('cash-received-input').value) || 0;
+            const changeEl = document.getElementById('display-change-amount');
+
+            if (received === 0) {
+                changeEl.textContent = '฿0';
+                changeEl.className = 'font-num tabular-nums font-extrabold text-xl lg:text-2xl text-mint-800';
+                return 0;
+            }
+
+            const diff = received - total;
+            if (diff < 0) {
+                changeEl.textContent = `ขาด ฿${Math.abs(diff).toLocaleString()}`;
+                changeEl.className = 'font-num tabular-nums font-extrabold text-lg lg:text-xl text-pastelred-600';
+            } else {
+                changeEl.textContent = `฿${diff.toLocaleString()}`;
+                changeEl.className = 'font-num tabular-nums font-extrabold text-xl lg:text-2xl text-mint-800';
+            }
+            return diff;
+        }
+
+        // --- Checkout & Google Sheets Sync ---
+        async function checkoutOrder() {
+            if (currentOrder.length === 0) {
+                const pendingVal = parseInt(customInputStr || '0', 10);
+                if (pendingVal > 0) {
+                    currentOrder.push({
+                        price: pendingVal,
+                        category: activeCategory
+                    });
+                    customInputStr = '';
+                    updateCustomInputDisplay();
+                } else {
+                    showToast('กรุณาเลือกรายการสินค้าก่อนปิดบิล', 'warning');
+                    return;
+                }
+            }
+
+            const total = getOrderTotal();
+            let cashReceived = 0;
+            let change = 0;
+
+            if (paymentMethod === 'เงินสด') {
+                const rawReceived = parseFloat(document.getElementById('cash-received-input').value);
+                if (!isNaN(rawReceived) && rawReceived > 0) {
+                    if (rawReceived < total) {
+                        showToast('ยอดรับเงินสดน้อยกว่าราคาสินค้า!', 'error');
+                        return;
+                    }
+                    cashReceived = rawReceived;
+                    change = rawReceived - total;
+                } else {
+                    cashReceived = total;
+                    change = 0;
+                }
+            }
+
+            playTapSound(780, 0.07);
+
+            const now = new Date();
+            const itemsFormattedText = currentOrder.map(item => `[${item.category}] ฿${item.price}`).join(', ');
+
+            const orderRecord = {
+                id: 'ORD-' + now.getTime().toString().slice(-6),
+                dateStr: getLocalDateStr(now),
+                timeStr: now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                timestamp: now.toLocaleString('th-TH'),
+                items: [...currentOrder],
+                itemsText: itemsFormattedText,
+                total: total,
+                paymentMethod: paymentMethod,
+                cashReceived: cashReceived,
+                change: change,
+                synced: false
+            };
+
+            sales.unshift(orderRecord);
+            saveSalesToLocal();
+            updateDailyStatsUI();
+
+            // Reset current bill immediately for next customer
+            currentOrder = [];
+            document.getElementById('cash-received-input').value = '';
+            renderOrder();
+
+            const changeMsg = (paymentMethod === 'เงินสด' && change > 0) ? ` • ทอน ฿${change.toLocaleString()}` : '';
+            showToast(`บันทึกบิล ฿${total.toLocaleString()} (${paymentMethod})${changeMsg}`, 'success');
+
+            if (sheetUrl) {
+                await sendRecordToGoogleSheet(orderRecord);
+            }
+        }
+
+        function saveSalesToLocal() {
+            localStorage.setItem('doll_pos_sales', JSON.stringify(sales));
+        }
+
+        async function sendRecordToGoogleSheet(record) {
+            if (!sheetUrl) return false;
+            try {
+                await fetch(sheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        timestamp: record.timestamp,
+                        orderId: record.id,
+                        items: record.itemsText,
+                        total: record.total,
+                        paymentMethod: record.paymentMethod,
+                        cashReceived: record.cashReceived,
+                        change: record.change
+                    })
+                });
+                record.synced = true;
+                saveSalesToLocal();
+                if (!document.getElementById('drawer-summary').classList.contains('hidden')) {
+                    renderSummary();
+                }
+                return true;
+            } catch (err) {
+                console.error('Sheet sync error:', err);
+                return false;
+            }
+        }
+
+        async function syncAllPending() {
+            if (!sheetUrl) {
+                showToast('กรุณาตั้งค่าลิงก์ Google Sheet ก่อน', 'warning');
+                openDrawer('settings');
+                return;
+            }
+            const pending = sales.filter(s => !s.synced);
+            if (pending.length === 0) return;
+
+            showToast(`กำลังซิงค์ ${pending.length} บิลเข้า Google Sheet...`, 'info');
+            for (const rec of pending) {
+                await sendRecordToGoogleSheet(rec);
+            }
+            renderSummary();
+            showToast('ซิงค์ข้อมูลทั้งหมดเรียบร้อย!', 'success');
+        }
+
+        // --- Live Top Bar Stats & Daily Summary ---
+        function updateDailyStatsUI() {
+            const todayStr = getLocalDateStr(new Date());
+            const todaySales = sales.filter(s => s.dateStr === todayStr);
+
+            let totalAmt = 0;
+            let transferAmt = 0;
+            let cashAmt = 0;
+
+            todaySales.forEach(s => {
+                totalAmt += s.total;
+                if (s.paymentMethod === 'โอนเงิน') transferAmt += s.total;
+                else cashAmt += s.total;
+            });
+
+            document.getElementById('top-stat-total').textContent = `฿${totalAmt.toLocaleString()}`;
+            document.getElementById('top-stat-transfer').textContent = `฿${transferAmt.toLocaleString()}`;
+            document.getElementById('top-stat-cash').textContent = `฿${cashAmt.toLocaleString()}`;
+
+            const badge = document.getElementById('top-badge-bills');
+            if (todaySales.length > 0) {
+                badge.textContent = todaySales.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderSummary() {
+            const filterDate = document.getElementById('summary-date-filter').value;
+            const filteredSales = sales.filter(s => s.dateStr === filterDate);
+
+            let totalSales = 0, totalItems = 0, transferSales = 0, transferCount = 0, cashSales = 0, cashCount = 0;
+
+            filteredSales.forEach(s => {
+                totalSales += s.total;
+                totalItems += s.items.length;
+                if (s.paymentMethod === 'โอนเงิน') {
+                    transferSales += s.total;
+                    transferCount++;
+                } else {
+                    cashSales += s.total;
+                    cashCount++;
+                }
+            });
+
+            document.getElementById('stat-total-sales').textContent = `฿${totalSales.toLocaleString()}`;
+            document.getElementById('stat-total-bills').textContent = filteredSales.length.toLocaleString();
+            document.getElementById('stat-total-items').textContent = totalItems.toLocaleString();
+            document.getElementById('stat-transfer-sales').textContent = `฿${transferSales.toLocaleString()}`;
+            document.getElementById('stat-transfer-count').textContent = transferCount.toLocaleString();
+            document.getElementById('stat-cash-sales').textContent = `฿${cashSales.toLocaleString()}`;
+            document.getElementById('stat-cash-count').textContent = cashCount.toLocaleString();
+
+            const unsyncedCount = sales.filter(s => !s.synced).length;
+            const syncBtn = document.getElementById('btn-sync-pending');
+            if (unsyncedCount > 0 && sheetUrl) {
+                syncBtn.classList.remove('hidden');
+                syncBtn.querySelector('span').textContent = `ซิงค์บิลที่ค้าง (${unsyncedCount})`;
+            } else {
+                syncBtn.classList.add('hidden');
+            }
+
+            const historyList = document.getElementById('sales-history-list');
+            if (filteredSales.length === 0) {
+                historyList.innerHTML = `
+                    <div class="py-12 text-center text-blush-800/55">
+                        <i data-lucide="receipt" class="w-8 h-8 mx-auto mb-2 opacity-60 text-blush-400"></i>
+                        <p class="text-sm font-medium">ยังไม่มีรายการขายในวันที่เลือก</p>
+                    </div>
+                `;
+            } else {
+                historyList.innerHTML = filteredSales.map(s => {
+                    const isTransfer = s.paymentMethod === 'โอนเงิน';
+                    const badgeClass = isTransfer
+                        ? 'bg-pastelblue-100 text-pastelblue-800 border-pastelblue-200'
+                        : 'bg-mint-100 text-mint-800 border-mint-200';
+                    const syncIcon = s.synced
+                        ? `<span class="text-[11px] text-mint-600 font-semibold flex items-center gap-0.5"><i data-lucide="check" class="w-3 h-3"></i>ซิงค์แล้ว</span>`
+                        : `<span class="text-[11px] text-amber-600 font-semibold">รอซิงค์</span>`;
+
+                    return `
+                        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-blush-50/70 transition">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-num text-xs font-bold text-blush-900">${s.timeStr}</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${badgeClass}">${s.paymentMethod}</span>
+                                    ${syncIcon}
+                                </div>
+                                <p class="text-xs text-blush-800/75 mt-1 truncate">รายการ: ${s.itemsText}</p>
+                            </div>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <span class="font-num tabular-nums font-extrabold text-base text-blush-900">฿${s.total.toLocaleString()}</span>
+                                <button onclick="deleteSaleRecord('${s.id}')" class="btn-tactile w-8 h-8 rounded-lg bg-pastelred-100 hover:bg-pastelred-300 text-pastelred-800 flex items-center justify-center transition" title="ลบบิลนี้">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function deleteSaleRecord(orderId) {
+            if (!confirm('ต้องการลบบิลนี้ใช่ไหม? (ยอดในเครื่องจะถูกหักออก)')) return;
+            playTapSound(380, 0.04);
+            sales = sales.filter(s => s.id !== orderId);
+            saveSalesToLocal();
+            updateDailyStatsUI();
+            renderSummary();
+            showToast('ลบบิลเรียบร้อยแล้ว', 'info');
+        }
+
+        function exportToCSV() {
+            const filterDate = document.getElementById('summary-date-filter').value;
+            const filteredSales = sales.filter(s => s.dateStr === filterDate);
+            if (filteredSales.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับดาวน์โหลดในวันที่เลือก', 'warning');
+                return;
+            }
+
+            let csv = '\uFEFFTimestamp,Order ID,Items,Total (THB),Payment Method,Cash Received,Change\n';
+            filteredSales.forEach(s => {
+                csv += `"${s.timestamp}","${s.id}","${s.itemsText}",${s.total},"${s.paymentMethod}",${s.cashReceived},${s.change}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `doll_booth_sales_${filterDate}.csv`;
+            link.click();
+            showToast('ดาวน์โหลดไฟล์ CSV สำเร็จ!');
+        }
+
+        // --- Google Sheets Settings ---
+        function saveSheetUrl() {
+            const url = document.getElementById('gas-url-input').value.trim();
+            sheetUrl = url;
+            localStorage.setItem('doll_pos_sheet_url', sheetUrl);
+            updateSheetStatusUI();
+            playTapSound(680, 0.05);
+            showToast(sheetUrl ? 'บันทึกการเชื่อมต่อ Google Sheet แล้ว!' : 'ยกเลิกการเชื่อมต่อ Sheet แล้ว', 'success');
+        }
+
+        function updateSheetStatusUI() {
+            const dot = document.getElementById('sheet-status-dot');
+            const text = document.getElementById('sheet-status-text');
+            if (sheetUrl) {
+                dot.className = 'w-2 h-2 rounded-full bg-mint-600 animate-pulse-dot shrink-0';
+                text.textContent = 'เชื่อมต่อ Google Sheet แล้ว';
+                text.className = 'text-mint-800 font-semibold truncate';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
+                text.textContent = 'ยังไม่เชื่อม Google Sheet (แตะตั้งค่า)';
+                text.className = 'text-blush-800/75 font-medium truncate';
+            }
+        }
+
+        async function testSheetConnection() {
+            const url = document.getElementById('gas-url-input').value.trim();
+            if (!url) {
+                showToast('กรุณาวาง Web App URL ก่อนทดสอบ', 'warning');
+                return;
+            }
+            sheetUrl = url;
+            localStorage.setItem('doll_pos_sheet_url', sheetUrl);
+            updateSheetStatusUI();
+
+            const btn = document.getElementById('btn-test-sheet');
+            btn.disabled = true;
+            btn.innerHTML = '<span>กำลังส่ง...</span>';
+
+            const testRecord = {
+                id: 'TEST-' + Date.now().toString().slice(-4),
+                timestamp: new Date().toLocaleString('th-TH'),
+                itemsText: '[ทดสอบ] ระบบ POS',
+                total: 0,
+                paymentMethod: 'ทดสอบระบบ',
+                cashReceived: 0,
+                change: 0
+            };
+
+            const ok = await sendRecordToGoogleSheet(testRecord);
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>ทดสอบส่งข้อมูล</span>';
+            lucide.createIcons();
+
+            if (ok) {
+                showToast('ส่งข้อมูลทดสอบสำเร็จ! ลองเช็คใน Google Sheet ได้เลย', 'success');
+            } else {
+                showToast('ส่งไม่สำเร็จ กรุณาตรวจสอบลิงก์และสิทธิ์ Anyone', 'error');
+            }
+        }
+
+        function copyAppsScript() {
+            const code = document.getElementById('apps-script-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                playTapSound(660, 0.04);
+                showToast('คัดลอกโค้ด Apps Script เรียบร้อยแล้ว!', 'success');
+            });
+        }
+    </script>
+</body>
+</html>
